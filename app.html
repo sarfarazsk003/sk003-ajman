@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BSI Plan-to-BOM & Rate Estimator | Boulevard Steel Industry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #0f172a !important; }
+      .print-only { display: block !important; }
+      #step-4 { display: block !important; }
+      .print-shadow-none { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-lg shadow-sm">
+          BSI
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-base sm:text-lg tracking-tight leading-none">Boulevard Steel Industry</h1>
+            <span class="hidden sm:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">bsi-gulf.com</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5" data-i18n="appSubtitle">AI Plan-to-BOM &amp; Rate Estimation Studio</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Currency Selector -->
+        <div class="flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700">
+          <label for="currencySelect" class="sr-only">Currency</label>
+          <select id="currencySelect" class="bg-transparent text-xs font-semibold text-slate-100 px-2.5 py-1.5 rounded-md focus:outline-none cursor-pointer">
+            <option value="AED" class="bg-slate-900">AED (UAE)</option>
+            <option value="SAR" class="bg-slate-900">SAR (KSA)</option>
+            <option value="USD" class="bg-slate-900">USD ($)</option>
+            <option value="INR" class="bg-slate-900">INR (₹)</option>
+          </select>
+        </div>
+
+        <!-- Language Toggle -->
+        <button id="langToggleBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+          EN / हिं
+        </button>
+
+        <!-- Quick Reset -->
+        <button id="newProjectBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shadow-sm">
+          <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+          <span data-i18n="newQuoteBtn">New Quote</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Summary Strip + 4-Step Nav -->
+    <div class="bg-slate-800/80 border-t border-slate-700/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- 4-Step Stepper -->
+        <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0" aria-label="Workflow Steps">
+          <button type="button" data-step="1" class="step-tab flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition bg-amber-500 text-slate-950">
+            <span class="w-5 h-5 rounded-full bg-slate-950/15 flex items-center justify-center text-[11px] font-bold">1</span>
+            <span data-i18n="step1">Plan &amp; Scan</span>
+          </button>
+          <span class="text-slate-600 text-xs">›</span>
+          <button type="button" data-step="2" class="step-tab flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition text-slate-300 hover:bg-slate-700/70">
+            <span class="w-5 h-5 rounded-full bg-slate-700 flex items-center justify-center text-[11px] font-bold">2</span>
+            <span data-i18n="step2">BOM &amp; Weights</span>
+          </button>
+          <span class="text-slate-600 text-xs">›</span>
+          <button type="button" data-step="3" class="step-tab flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition text-slate-300 hover:bg-slate-700/70">
+            <span class="w-5 h-5 rounded-full bg-slate-700 flex items-center justify-center text-[11px] font-bold">3</span>
+            <span data-i18n="step3">Rates &amp; Costing</span>
+          </button>
+          <span class="text-slate-600 text-xs">›</span>
+          <button type="button" data-step="4" class="step-tab flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition text-slate-300 hover:bg-slate-700/70">
+            <span class="w-5 h-5 rounded-full bg-slate-700 flex items-center justify-center text-[11px] font-bold">4</span>
+            <span data-i18n="step4">Quote &amp; Export</span>
+          </button>
+        </nav>
+
+        <!-- Live KPIs -->
+        <div class="flex flex-wrap items-center gap-4 text-xs">
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-400" data-i18n="kpiItems">Items:</span>
+            <span id="kpiItemCount" class="font-bold text-white tabular-nums">0</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-400" data-i18n="kpiWeight">Gross Weight:</span>
+            <span id="kpiGrossWeight" class="font-bold text-emerald-400 tabular-nums">0 kg</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-400" data-i18n="kpiTotal">Est. Quote:</span>
+            <span id="kpiGrandTotal" class="font-bold text-amber-400 tabular-nums text-sm">AED 0.00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- STEP 1: PLAN UPLOAD & AI SCAN -->
+    <section id="step-1" class="step-panel space-y-6">
+      <!-- Top Intro & Sample Projects -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900" data-i18n="s1Title">Upload Client Plan or Load a Sample Project</h2>
+            <p class="text-sm text-slate-600 mt-0.5" data-i18n="s1Desc">Drop a PDF, Image, or AutoCAD DXF/DWG drawing—or paste a quick material list below to auto-build your BOM.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-sample="warehouse" class="sample-btn px-3 py-2 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-amber-900 hover:border-amber-300 border border-slate-200 text-xs font-semibold text-slate-700 transition">
+              Sample 1: Warehouse Steel
+            </button>
+            <button type="button" data-sample="enclosure" class="sample-btn px-3 py-2 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-amber-900 hover:border-amber-300 border border-slate-200 text-xs font-semibold text-slate-700 transition">
+              Sample 2: Enclosure &amp; Hopper
+            </button>
+            <button type="button" data-sample="piping" class="sample-btn px-3 py-2 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-amber-900 hover:border-amber-300 border border-slate-200 text-xs font-semibold text-slate-700 transition">
+              Sample 3: Piping Skid
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Dropzone + Plan Viewer -->
+        <div class="lg:col-span-7 space-y-4">
+          <div id="dropZone" class="bg-white rounded-xl border-2 border-dashed border-slate-300 hover:border-amber-500 transition p-6 text-center cursor-pointer">
+            <input id="planFileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.dxf,.dwg,.txt,.csv" class="hidden" />
+            <div class="w-12 h-12 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm font-semibold text-slate-800" data-i18n="dropTitle">Click to upload or drag &amp; drop drawing here</p>
+            <p class="text-xs text-slate-500 mt-1">Supports PDF, PNG/JPG, AutoCAD DXF (live layer/text parsing), DWG, or CSV/TXT</p>
+            <div id="uploadedFileInfo" class="hidden mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-medium text-slate-700">
+              <i data-lucide="file-check" class="w-4 h-4 text-emerald-600"></i>
+              <span id="uploadedFileName">drawing.dxf</span>
+              <span id="uploadedFileSize" class="text-slate-400"></span>
+            </div>
+          </div>
+
+          <!-- Interactive Plan Preview Box -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="scan-line" class="w-4 h-4 text-amber-600"></i>
+                <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Drawing Preview &amp; Scan</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="zoomOutBtn" type="button" class="p-1.5 rounded hover:bg-slate-200 text-slate-600" title="Zoom Out">
+                  <i data-lucide="zoom-out" class="w-4 h-4"></i>
+                </button>
+                <span id="zoomLabel" class="text-xs font-semibold text-slate-600 tabular-nums">100%</span>
+                <button id="zoomInBtn" type="button" class="p-1.5 rounded hover:bg-slate-200 text-slate-600" title="Zoom In">
+                  <i data-lucide="zoom-in" class="w-4 h-4"></i>
+                </button>
+                <button id="runScanBtn" type="button" class="ml-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
+                  <span data-i18n="scanBtn">Extract BOM</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Canvas / Image / Blueprint Container -->
+            <div id="previewViewport" class="relative h-72 bg-slate-900 overflow-auto flex items-center justify-center p-4">
+              <img id="previewImg" alt="Uploaded Plan" class="hidden max-w-none transition-transform origin-center rounded shadow" />
+              <canvas id="blueprintCanvas" width="680" height="260" class="max-w-full h-auto rounded"></canvas>
+              <div id="scanOverlay" class="hidden absolute inset-0 bg-slate-950/75 flex flex-col items-center justify-center text-white gap-2">
+                <div class="w-8 h-8 border-2 border-amber-400 border-t-transparent rounded-full animate-spin"></div>
+                <p class="text-xs font-semibold tracking-wide">Reading sections, thicknesses, grades &amp; quantities...</p>
+              </div>
+            </div>
+
+            <div id="scanSummaryBar" class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
+              <span id="scanStatusText">Ready — upload a drawing, paste specs, or pick a sample project.</span>
+              <button type="button" data-go-step="2" class="text-amber-700 hover:text-amber-800 font-bold inline-flex items-center gap-1">
+                <span>Open BOM Table</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Quick-Paste Spec Parser & Project Details -->
+        <div class="lg:col-span-5 space-y-4">
+          <!-- Quick Paste Callout Parser -->
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="clipboard-list" class="w-4 h-4 text-amber-600"></i>
+                <span data-i18n="quickPasteTitle">Quick-Paste Drawing Callouts / List</span>
+              </h3>
+              <span class="text-[11px] font-medium text-slate-400">1 line = 1 item</span>
+            </div>
+            <p class="text-xs text-slate-500" data-i18n="quickPasteDesc">Got a WhatsApp list, email BOQ, or blurry PDF dimensions? Paste lines here and click Parse to add them straight into your BOM.</p>
+            <textarea id="quickPasteInput" rows="5" class="w-full rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 p-3 text-xs font-mono text-slate-800" placeholder="12x IPE 240 6m S355JR&#10;8x Plate 1200x2400x10mm MS&#10;6x Pipe 6&quot; SCH 40 6m A106B&#10;12x Flange 6&quot; WNRF 150#&#10;24x Anchor Bolt M20x450mm"></textarea>
+            <div class="flex items-center justify-between gap-2">
+              <button id="parseTextBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
+                <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                <span>Parse &amp; Add to BOM</span>
+              </button>
+              <button id="fillSampleTextBtn" type="button" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                Example
+              </button>
+            </div>
+          </div>
+
+          <!-- Project Info Card -->
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="building-2" class="w-4 h-4 text-amber-600"></i>
+              <span>Project &amp; Client Details</span>
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Client Name</label>
+                <input id="clientNameInput" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-amber-500 focus:outline-none" placeholder="e.g. Al Futtaim Logistics" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Project Name</label>
+                <input id="projectNameInput" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-amber-500 focus:outline-none" placeholder="e.g. Mezzanine &amp; Piping" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Quote Ref #</label>
+                <input id="quoteNoInput" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-amber-500 focus:outline-none font-mono" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Location / Site</label>
+                <input id="locationInput" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-amber-500 focus:outline-none" placeholder="e.g. Jebel Ali / Ajman" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: BOM & WEIGHT CALCULATOR -->
+    <section id="step-2" class="step-panel hidden space-y-5">
+      <!-- Toolbar -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="openAddModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Add Material Item</span>
+          </button>
+          <select id="categoryFilter" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 bg-white focus:outline-none">
+            <option value="ALL">All Categories</option>
+            <option value="Structural">Structural Steel</option>
+            <option value="Plate">Plates &amp; Enclosures</option>
+            <option value="Piping">Pipes</option>
+            <option value="Fittings">Flanges, Valves &amp; Fittings</option>
+            <option value="Fasteners">Anchor Bolts &amp; Bollards</option>
+          </select>
+          <div class="flex items-center gap-1.5 bg-slate-100 rounded-lg px-2.5 py-1.5 text-xs">
+            <span class="text-slate-600 font-medium">Global Wastage %:</span>
+            <input id="globalWastageInput" type="number" min="0" max="30" step="0.5" value="5" class="w-14 rounded border border-slate-300 bg-white px-1.5 py-0.5 text-center font-bold text-slate-800" />
+            <button id="applyWastageBtn" type="button" class="px-2 py-0.5 rounded bg-slate-800 text-white font-semibold hover:bg-slate-700">Apply</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="exportCsvBtnTop" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Export CSV / Excel</span>
+          </button>
+          <button type="button" data-go-step="3" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+            <span>Next: Rates &amp; Costing</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- BOM Table -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-900 text-slate-200 uppercase tracking-wider text-[11px]">
+                <th class="py-3 px-3 font-semibold">Code</th>
+                <th class="py-3 px-3 font-semibold">Category</th>
+                <th class="py-3 px-3 font-semibold">Description &amp; Size</th>
+                <th class="py-3 px-3 font-semibold">Grade</th>
+                <th class="py-3 px-3 font-semibold text-right">Len / Dim</th>
+                <th class="py-3 px-3 font-semibold text-right">Qty</th>
+                <th class="py-3 px-3 font-semibold text-right">Unit Wt (kg)</th>
+                <th class="py-3 px-3 font-semibold text-right">Wastage %</th>
+                <th class="py-3 px-3 font-semibold text-right">Gross Wt (kg)</th>
+                <th class="py-3 px-3 font-semibold text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bomTableBody" class="divide-y divide-slate-200"></tbody>
+            <tfoot class="bg-slate-50 border-t-2 border-slate-300 font-bold text-slate-900">
+              <tr>
+                <td colspan="5" class="py-3 px-3 text-right">TOTALS:</td>
+                <td id="bomTotalQty" class="py-3 px-3 text-right tabular-nums">0</td>
+                <td id="bomNetWeight" class="py-3 px-3 text-right tabular-nums text-slate-600">0.0 kg net</td>
+                <td class="py-3 px-3 text-right text-slate-500">—</td>
+                <td id="bomGrossWeight" class="py-3 px-3 text-right tabular-nums text-emerald-700 text-sm">0.0 kg</td>
+                <td class="py-3 px-3"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: RATE & COSTING ENGINE -->
+    <section id="step-3" class="step-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Material Rate Master -->
+        <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Material Rate Master</h2>
+              <p class="text-xs text-slate-500">Update your current market rates. Saved automatically in your browser.</p>
+            </div>
+            <button id="resetRatesBtn" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800 underline">Reset Defaults</button>
+          </div>
+
+          <div id="rateMasterGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+        </div>
+
+        <!-- Right: Fabrication, Coating & Margin + Chart -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <h2 class="text-base font-bold text-slate-900">Fabrication, Coating &amp; Margin</h2>
+            <div class="space-y-3 text-xs">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Fabrication (<span class="curr-lbl">AED</span>/kg)</label>
+                  <input id="fabRateInput" type="number" min="0" step="0.1" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-bold text-slate-800" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Surface Coating</label>
+                  <select id="coatingTypeSelect" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold text-slate-800 bg-white">
+                    <option value="none">None / Bare (0)</option>
+                    <option value="primer">Red Oxide Primer</option>
+                    <option value="epoxy">Epoxy + PU Paint</option>
+                    <option value="galv">Hot-Dip Galvanizing</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Coating Rate (<span class="curr-lbl">AED</span>/kg)</label>
+                  <input id="coatingRateInput" type="number" min="0" step="0.1" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-bold text-slate-800" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Engg / NDT / QA (%)</label>
+                  <input id="enggPctInput" type="number" min="0" max="50" step="0.5" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-bold text-slate-800" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Transport (<span class="curr-lbl">AED</span>)</label>
+                  <input id="transportInput" type="number" min="0" step="50" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-bold text-slate-800" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Profit Margin (%)</label>
+                  <input id="marginPctInput" type="number" min="0" max="100" step="1" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-bold text-slate-800" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">VAT / Tax (%)</label>
+                  <input id="vatPctInput" type="number" min="0" max="30" step="0.5" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-bold text-slate-800" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart Card -->
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-slate-900">Cost Breakdown</h3>
+              <button type="button" data-go-step="4" class="inline-flex items-center gap-1 text-xs font-bold text-amber-700 hover:text-amber-800">
+                <span>View Quotation</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <div class="relative h-64">
+              <canvas id="costChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4: QUOTATION & EXPORT -->
+    <section id="step-4" class="step-panel hidden space-y-5">
+      <!-- Action Bar -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3 no-print">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Ready-to-Send Quotation &amp; BOM</h2>
+          <p class="text-xs text-slate-500">Print/Save as PDF, download Excel-ready CSV, or copy a clean summary for WhatsApp/Email.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="copySummaryBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Copy WhatsApp Summary</span>
+          </button>
+          <button id="exportCsvBtnBottom" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>Download Excel CSV</span>
+          </button>
+          <button id="printQuoteBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-sm">
+            <i data-lucide="printer" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span>Print / Save PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable Quotation Sheet -->
+      <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-sm print-shadow-none space-y-6">
+        <!-- Quote Header -->
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-200 pb-5">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-lg bg-slate-900 text-amber-400 flex items-center justify-center font-extrabold text-sm">BSI</div>
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900">BOULEVARD STEEL INDUSTRY LLC</h2>
+                <p class="text-xs text-slate-500">Structural Steel Fabrication &amp; Piping Solutions • bsi-gulf.com</p>
+              </div>
+            </div>
+            <div class="mt-4 text-xs space-y-1 text-slate-700">
+              <p><span class="font-semibold text-slate-500">Client:</span> <span id="qClientName" class="font-bold">—</span></p>
+              <p><span class="font-semibold text-slate-500">Project:</span> <span id="qProjectName" class="font-bold">—</span></p>
+              <p><span class="font-semibold text-slate-500">Site / Location:</span> <span id="qLocation">—</span></p>
+            </div>
+          </div>
+
+          <div class="sm:text-right text-xs space-y-1">
+            <span class="inline-block px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-bold uppercase tracking-wider text-[11px]">Commercial Quotation</span>
+            <p class="pt-1"><span class="text-slate-500">Quote Ref:</span> <span id="qQuoteNo" class="font-mono font-bold text-slate-900">BSI-2026-001</span></p>
+            <p><span class="text-slate-500">Date:</span> <span id="qDate" class="font-semibold"></span></p>
+            <p><span class="text-slate-500">Validity:</span> <span class="font-semibold">15 Days</span></p>
+          </div>
+        </div>
+
+        <!-- Quote BOM Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 uppercase text-[11px] border-y border-slate-300">
+                <th class="py-2.5 px-2.5">#</th>
+                <th class="py-2.5 px-2.5">Code</th>
+                <th class="py-2.5 px-2.5">Description / Spec</th>
+                <th class="py-2.5 px-2.5">Grade</th>
+                <th class="py-2.5 px-2.5 text-right">Qty</th>
+                <th class="py-2.5 px-2.5 text-right">Gross Wt (kg)</th>
+                <th class="py-2.5 px-2.5 text-right">Material Cost</th>
+              </tr>
+            </thead>
+            <tbody id="quoteTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+
+        <!-- Cost Summary Box -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+          <div class="text-xs text-slate-600 space-y-1.5 bg-slate-50 p-4 rounded-lg border border-slate-200">
+            <p class="font-bold text-slate-800 uppercase tracking-wider text-[11px] mb-2">Terms &amp; Notes</p>
+            <p>• Weights include cutting/fabrication wastage allowance as specified.</p>
+            <p>• Coating: <span id="qCoatingLabel" class="font-semibold text-slate-800">Red Oxide Primer</span>.</p>
+            <p>• Delivery: 2–3 weeks from drawing approval &amp; advance payment.</p>
+            <p>• Payment: 50% advance with PO, 50% prior to dispatch.</p>
+          </div>
+
+          <div class="bg-slate-900 text-white rounded-xl p-5 space-y-2 text-xs">
+            <div class="flex justify-between text-slate-300">
+              <span>Material Cost (incl. Wastage)</span>
+              <span id="qMatCost" class="font-semibold tabular-nums">AED 0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-300">
+              <span>Fabrication, Cutting &amp; Welding</span>
+              <span id="qFabCost" class="font-semibold tabular-nums">AED 0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-300">
+              <span>Surface Prep &amp; Coating</span>
+              <span id="qCoatCost" class="font-semibold tabular-nums">AED 0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-300">
+              <span>Engineering, QA &amp; Transport</span>
+              <span id="qOtherCost" class="font-semibold tabular-nums">AED 0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-300 border-t border-slate-700 pt-2">
+              <span>Profit Margin</span>
+              <span id="qMarginCost" class="font-semibold tabular-nums">AED 0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-200 font-semibold">
+              <span>Subtotal (Excl. VAT)</span>
+              <span id="qSubtotal" class="tabular-nums">AED 0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-300">
+              <span>VAT (<span id="qVatLbl">5</span>%)</span>
+              <span id="qVatCost" class="tabular-nums">AED 0.00</span>
+            </div>
+            <div class="flex justify-between text-amber-400 font-extrabold text-base border-t border-slate-700 pt-2.5">
+              <span>GRAND TOTAL</span>
+              <span id="qGrandTotal" class="tabular-nums">AED 0.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Add / Edit Material Modal -->
+  <div id="itemModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-xl border border-slate-200 max-w-lg w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 id="modalTitle" class="text-sm font-bold text-slate-900">Add BOM Material Item</h3>
+        <button id="closeModalBtn" type="button" class="text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="itemForm" class="space-y-3 text-xs">
+        <input id="editItemId" type="hidden" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Category</label>
+            <select id="mCategory" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 bg-white font-semibold">
+              <option value="Structural">Structural Steel</option>
+              <option value="Plate">Plates &amp; Enclosures</option>
+              <option value="Piping">Pipes</option>
+              <option value="Fittings">Flanges, Valves &amp; Fittings</option>
+              <option value="Fasteners">Anchor Bolts &amp; Bollards</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Standard Preset</label>
+            <select id="mPreset" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 bg-white font-semibold"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label class="block font-semibold text-slate-600 mb-1">Description / Size</label>
+            <input id="mDesc" type="text" required class="w-full rounded-lg border border-slate-300 px-2.5 py-2" placeholder="e.g. IPE 240 Beam" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Grade</label>
+            <input id="mGrade" type="text" required class="w-full rounded-lg border border-slate-300 px-2.5 py-2" placeholder="S355JR / SS304" />
+          </div>
+        </div>
+
+        <div id="plateDimsRow" class="hidden grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Width (mm)</label>
+            <input id="mWidthMm" type="number" min="1" value="1200" class="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Length (m)</label>
+            <input id="mPlateLenM" type="number" min="0.01" step="0.01" value="2.4" class="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Thick (mm)</label>
+            <input id="mThickMm" type="number" min="0.5" step="0.5" value="10" class="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-3">
+          <div id="lenWrap">
+            <label class="block font-semibold text-slate-600 mb-1">Len (m) / Pc</label>
+            <input id="mLengthM" type="number" min="0.01" step="0.01" value="6" class="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Qty</label>
+            <input id="mQty" type="number" min="1" step="1" value="1" required class="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Unit Wt (kg)</label>
+            <input id="mUnitWt" type="number" min="0.01" step="0.01" required class="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-bold" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Wastage %</label>
+            <input id="mWastage" type="number" min="0" max="30" step="0.5" value="5" class="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+          <button id="cancelModalBtn" type="button" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-lg shadow-lg text-xs font-semibold flex items-center gap-2 border border-slate-700 no-print">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMsg">Saved!</span>
+  </div>
+
+  <script>
+    // --- Engineering Section & Pipe Weight Library (Standard EN/ASTM/ASME kg/m or kg/pc) ---
+    const PRESETS = {
+      Structural: [
+        { label: 'IPE 160 Beam (15.8 kg/m)', desc: 'IPE 160 Beam', grade: 'S355JR', kgPerM: 15.8, len: 6 },
+        { label: 'IPE 200 Beam (22.4 kg/m)', desc: 'IPE 200 Beam', grade: 'S355JR', kgPerM: 22.4, len: 6 },
+        { label: 'IPE 240 Beam (30.7 kg/m)', desc: 'IPE 240 Beam', grade: 'S355JR', kgPerM: 30.7, len: 6 },
+        { label: 'IPE 300 Beam (42.2 kg/m)', desc: 'IPE 300 Beam', grade: 'S355JR', kgPerM: 42.2, len: 6 },
+        { label: 'HEA 200 Column (42.3 kg/m)', desc: 'HEA 200 H-Beam', grade: 'S355JR', kgPerM: 42.3, len: 6 },
+        { label: 'HEA 240 Column (60.3 kg/m)', desc: 'HEA 240 H-Beam', grade: 'S355JR', kgPerM: 60.3, len: 6 },
+        { label: 'HEB 200 Column (61.3 kg/m)', desc: 'HEB 200 H-Beam', grade: 'S355JR', kgPerM: 61.3, len: 6 },
+        { label: 'UPN 160 Channel (18.8 kg/m)', desc: 'UPN 160 Channel', grade: 'ASTM A36', kgPerM: 18.8, len: 6 },
+        { label: 'Equal Angle 75x75x8 (9.03 kg/m)', desc: 'Angle 75x75x8mm', grade: 'ASTM A36', kgPerM: 9.03, len: 6 },
+        { label: 'SHS 100x100x5 (14.4 kg/m)', desc: 'SHS 100x100x5mm', grade: 'S275JR', kgPerM: 14.4, len: 6 }
+      ],
+      Plate: [
+        { label: 'MS Plate 1200x2400x10mm (7.85)', desc: 'MS Base/Gusset Plate', grade: 'ASTM A36', density: 7.85, w: 1200, l: 2.4, t: 10 },
+        { label: 'MS Plate 1500x3000x12mm (7.85)', desc: 'MS Hopper Plate', grade: 'ASTM A36', density: 7.85, w: 1500, l: 3.0, t: 12 },
+        { label: 'GI Sheet 1220x2440x2mm (7.85)', desc: 'GI Enclosure Panel', grade: 'DX51D GI', density: 7.85, w: 1220, l: 2.44, t: 2 },
+        { label: 'SS304 Sheet 1220x2440x3mm (7.93)', desc: 'SS304 Cabinet Panel', grade: 'SS 304', density: 7.93, w: 1220, l: 2.44, t: 3 },
+        { label: 'SS316 Plate 1200x2400x6mm (7.93)', desc: 'SS316 Hopper Liner', grade: 'SS 316L', density: 7.93, w: 1200, l: 2.4, t: 6 }
+      ],
+      Piping: [
+        { label: 'Pipe 2" SCH 40 (5.44 kg/m)', desc: 'CS Seamless Pipe 2" SCH 40', grade: 'ASTM A106 Gr.B', kgPerM: 5.44, len: 6 },
+        { label: 'Pipe 4" SCH 40 (16.07 kg/m)', desc: 'CS Seamless Pipe 4" SCH 40', grade: 'ASTM A106 Gr.B', kgPerM: 16.07, len: 6 },
+        { label: 'Pipe 6" SCH 40 (28.26 kg/m)', desc: 'CS Seamless Pipe 6" SCH 40', grade: 'ASTM A106 Gr.B', kgPerM: 28.26, len: 6 },
+        { label: 'Pipe 8" SCH 40 (42.55 kg/m)', desc: 'CS Seamless Pipe 8" SCH 40', grade: 'ASTM A106 Gr.B', kgPerM: 42.55, len: 6 },
+        { label: 'Pipe 6" SCH 80 (42.56 kg/m)', desc: 'CS Pipe 6" SCH 80', grade: 'ASTM A106 Gr.B', kgPerM: 42.56, len: 6 },
+        { label: 'SS304 Pipe 4" SCH 40S (16.07 kg/m)', desc: 'SS304 Pipe 4" SCH 40S', grade: 'ASTM A312 TP304', kgPerM: 16.07, len: 6 }
+      ],
+      Fittings: [
+        { label: 'Flange 6" WNRF 150# (11.5 kg/pc)', desc: '6" WNRF Flange 150#', grade: 'ASTM A105', unitWt: 11.5 },
+        { label: 'Flange 4" WNRF 150# (6.8 kg/pc)', desc: '4" WNRF Flange 150#', grade: 'ASTM A105', unitWt: 6.8 },
+        { label: 'Gate Valve 6" 150# Flanged (68 kg/pc)', desc: '6" Gate Valve 150#', grade: 'ASTM A216 WCB', unitWt: 68.0 },
+        { label: 'Ball Valve 4" 150# Flanged (28 kg/pc)', desc: '4" Ball Valve 150#', grade: 'SS 316', unitWt: 28.0 },
+        { label: '90° LR Elbow 6" SCH 40 (10.2 kg/pc)', desc: '6" 90° LR Elbow', grade: 'ASTM A234 WPB', unitWt: 10.2 },
+        { label: 'Spiral Wound Gasket 6" 150# (0.35 kg/pc)', desc: '6" SW Gasket SS316/Graphite', grade: 'SS316/Graphite', unitWt: 0.35 }
+      ],
+      Fasteners: [
+        { label: 'Anchor Bolt M20x450mm L-Type (1.45 kg/pc)', desc: 'Anchor Bolt M20x450mm + Nuts', grade: 'ASTM F1554 Gr.36', unitWt: 1.45 },
+        { label: 'Anchor Bolt M24x600mm (2.65 kg/pc)', desc: 'Anchor Bolt M24x600mm + Nuts', grade: 'ASTM F1554 Gr.55', unitWt: 2.65 },
+        { label: 'Stud Bolt 3/4" x 120mm + 2H Nuts (0.45 kg)', desc: 'B7 Stud Bolt 3/4"x120mm', grade: 'ASTM A193 B7/2H', unitWt: 0.45 },
+        { label: 'Safety Bollard 168mm x 1200mm (38 kg/pc)', desc: 'Heavy Duty Steel Bollard', grade: 'S275JR Galv', unitWt: 38.0 }
+      ]
+    };
+
+    const DEFAULT_RATES = {
+      Structural: { label: 'Structural Steel (Beams/Angles)', unit: 'per_kg', rateAED: 3.45 },
+      Plate: { label: 'MS / GI Plates & Panels', unit: 'per_kg', rateAED: 3.65 },
+      SSPlate: { label: 'Stainless Steel (SS304/316)', unit: 'per_kg', rateAED: 12.80 },
+      Piping: { label: 'Carbon Steel Pipes', unit: 'per_kg', rateAED: 4.90 },
+      SSPiping: { label: 'Stainless Steel Pipes', unit: 'per_kg', rateAED: 14.50 },
+      Fittings: { label: 'Flanges, Valves & Fittings', unit: 'per_kg', rateAED: 9.50 },
+      Fasteners: { label: 'Anchor Bolts & Bollards', unit: 'per_kg', rateAED: 6.20 }
+    };
+
+    const CURRENCY_FX = { AED: 1, SAR: 1.02, USD: 0.2723, INR: 23.10 };
+    const CURRENCY_SYM = { AED: 'AED ', SAR: 'SAR ', USD: '$', INR: '₹' };
+
+    const SAMPLES = {
+      warehouse: {
+        client: 'Al Futtaim Logistics LLC',
+        project: 'Jebel Ali Mezzanine & Safety Bollards',
+        location: 'Jebel Ali Industrial, Dubai',
+        items: [
+          { code: 'ST-01', category: 'Structural', description: 'HEA 240 H-Beam Columns', grade: 'S355JR', dimLabel: '6.0 m', lengthM: 6, qty: 8, unitWeightKg: 361.8, wastagePct: 5 },
+          { code: 'ST-02', category: 'Structural', description: 'IPE 240 Main Beams', grade: 'S355JR', dimLabel: '6.0 m', lengthM: 6, qty: 14, unitWeightKg: 184.2, wastagePct: 5 },
+          { code: 'ST-03', category: 'Structural', description: 'UPN 160 Edge Channels', grade: 'ASTM A36', dimLabel: '6.0 m', lengthM: 6, qty: 10, unitWeightKg: 112.8, wastagePct: 5 },
+          { code: 'PL-01', category: 'Plate', description: 'Base & Gusset Plates (400x400x16mm)', grade: 'ASTM A36', dimLabel: '0.4x0.4x16mm', lengthM: 0.4, qty: 16, unitWeightKg: 20.1, wastagePct: 6 },
+          { code: 'FB-01', category: 'Fasteners', description: 'Anchor Bolt M20x450mm L-Type', grade: 'ASTM F1554', dimLabel: '1 pc', lengthM: 1, qty: 32, unitWeightKg: 1.45, wastagePct: 2 },
+          { code: 'FB-02', category: 'Fasteners', description: 'Heavy Duty Steel Bollard 168x1200mm', grade: 'S275JR Galv', dimLabel: '1.2 m', lengthM: 1.2, qty: 12, unitWeightKg: 38.0, wastagePct: 0 }
+        ]
+      },
+      enclosure: {
+        client: 'Gulf Industrial Foods',
+        project: 'SS304 Hopper & Fire Hydrant Enclosures',
+        location: 'Ajman Industrial 2, UAE',
+        items: [
+          { code: 'EN-01', category: 'Plate', description: 'Fire Hydrant Enclosure GI 2mm Sheet', grade: 'DX51D GI', dimLabel: '1220x2440x2mm', lengthM: 2.44, qty: 10, unitWeightKg: 46.7, wastagePct: 7 },
+          { code: 'HP-01', category: 'Plate', description: 'Conical Hopper SS316L 6mm Plate', grade: 'SS 316L', dimLabel: '1200x2400x6mm', lengthM: 2.4, qty: 6, unitWeightKg: 137.0, wastagePct: 8 },
+          { code: 'ST-04', category: 'Structural', description: 'Support Frame Angle 75x75x8mm', grade: 'ASTM A36', dimLabel: '6.0 m', lengthM: 6, qty: 8, unitWeightKg: 54.18, wastagePct: 5 },
+          { code: 'FB-03', category: 'Fasteners', description: 'Anchor Bolt M16x300mm', grade: 'SS 304', dimLabel: '1 pc', lengthM: 1, qty: 24, unitWeightKg: 0.95, wastagePct: 2 }
+        ]
+      },
+      piping: {
+        client: 'Emirates Petrochem Services',
+        project: '6" Process Piping Skid & Valve Manifold',
+        location: 'Mussafah, Abu Dhabi',
+        items: [
+          { code: 'PP-01', category: 'Piping', description: 'CS Seamless Pipe 6" SCH 40', grade: 'ASTM A106 Gr.B', dimLabel: '6.0 m', lengthM: 6, qty: 10, unitWeightKg: 169.56, wastagePct: 3 },
+          { code: 'PP-02', category: 'Piping', description: 'CS Seamless Pipe 4" SCH 40', grade: 'ASTM A106 Gr.B', dimLabel: '6.0 m', lengthM: 6, qty: 6, unitWeightKg: 96.42, wastagePct: 3 },
+          { code: 'FT-01', category: 'Fittings', description: '6" WNRF Flange 150#', grade: 'ASTM A105', dimLabel: '1 pc', lengthM: 1, qty: 16, unitWeightKg: 11.5, wastagePct: 0 },
+          { label: '', code: 'FT-02', category: 'Fittings', description: '6" Gate Valve 150# Flanged', grade: 'ASTM A216 WCB', dimLabel: '1 pc', lengthM: 1, qty: 4, unitWeightKg: 68.0, wastagePct: 0 },
+          { code: 'FT-03', category: 'Fittings', description: '6" 90° LR Elbow SCH 40', grade: 'ASTM A234 WPB', dimLabel: '1 pc', lengthM: 1, qty: 8, unitWeightKg: 10.2, wastagePct: 0 },
+          { code: 'FB-04', category: 'Fasteners', description: 'B7 Stud Bolt 3/4"x120mm + 2H Nuts', grade: 'ASTM A193 B7', dimLabel: '1 pc', lengthM: 1, qty: 96, unitWeightKg: 0.45, wastagePct: 3 }
+        ]
+      }
+    };
+
+    const I18N = {
+      en: {
+        appSubtitle: 'AI Plan-to-BOM & Rate Estimation Studio',
+        newQuoteBtn: 'New Quote',
+        step1: 'Plan & Scan',
+        step2: 'BOM & Weights',
+        step3: 'Rates & Costing',
+        step4: 'Quote & Export',
+        kpiItems: 'Items:',
+        kpiWeight: 'Gross Weight:',
+        kpiTotal: 'Est. Quote:',
+        s1Title: 'Upload Client Plan or Load a Sample Project',
+        s1Desc: 'Drop a PDF, Image, or AutoCAD DXF/DWG drawing—or paste a quick material list below to auto-build your BOM.',
+        dropTitle: 'Click to upload or drag & drop drawing here',
+        scanBtn: 'Extract BOM',
+        quickPasteTitle: 'Quick-Paste Drawing Callouts / List',
+        quickPasteDesc: 'Got a WhatsApp list, email BOQ, or blurry PDF dimensions? Paste lines here and click Parse to add them straight into your BOM.'
+      },
+      hi: {
+        appSubtitle: 'प्लान से BOM और रेट कोटेशन टूल',
+        newQuoteBtn: 'नया कोटेशन',
+        step1: '1. प्लान अपलोड',
+        step2: '2. BOM और वज़न',
+        step3: '3. रेट और खर्च',
+        step4: '4. कोटेशन & PDF',
+        kpiItems: 'आइटम:',
+        kpiWeight: 'कुल वज़न:',
+        kpiTotal: 'अनुमानित रेट:',
+        s1Title: 'क्लाइंट का प्लान डालें या सैंपल प्रोजेक्ट लोड करें',
+        s1Desc: 'PDF, Image या AutoCAD DXF/DWG अपलोड करें—या नीचे सीधे मटेरियल की लिस्ट पेस्ट करके BOM बनाएं।',
+        dropTitle: 'यहाँ क्लिक करें या ड्रॉइंग फाइल ड्रॉप करें',
+        scanBtn: 'BOM निकालें',
+        quickPasteTitle: 'क्विक-पेस्ट लिस्ट (WhatsApp / Email)',
+        quickPasteDesc: 'अगर ड्रॉइंग धुंधली है या क्लाइंट ने लिस्ट भेजी है, तो यहाँ पेस्ट करें और 1 क्लिक में BOM में जोड़ें।'
+      }
+    };
+
+    // --- App State ---
+    let state = {
+      step: 1,
+      lang: 'en',
+      currency: 'AED',
+      zoom: 1,
+      project: {
+        quoteNo: 'BSI-2026-' + String(Math.floor(100 + Math.random() * 900)),
+        clientName: '',
+        projectName: '',
+        location: ''
+      },
+      items: [],
+      rates: loadSavedRates(),
+      costing: {
+        fabRatePerKg: 2.20,
+        coatingType: 'primer',
+        coatingRatePerKg: 0.65,
+        enggPct: 3.0,
+        transportFlat: 650,
+        marginPct: 15,
+        vatPct: 5
+      }
+    };
+
+    let costChartInstance = null;
+
+    function loadSavedRates() {
+      try {
+        const raw = localStorage.getItem('bsi_rate_master_v1');
+        if (raw) return { ...DEFAULT_RATES, ...JSON.parse(raw) };
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_RATES));
+    }
+
+    function saveRates() {
+      try {
+        localStorage.setItem('bsi_rate_master_v1', JSON.stringify(state.rates));
+      } catch (e) {}
+    }
+
+    function fmtMoney(aedAmount) {
+      const val = (Number(aedAmount) || 0) * (CURRENCY_FX[state.currency] || 1);
+      return CURRENCY_SYM[state.currency] + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    // --- Calculations ---
+    function getItemRateAED(item) {
+      const g = (item.grade || '').toUpperCase();
+      if (item.category === 'Plate' && (g.includes('304') || g.includes('316') || g.includes('SS'))) {
+        return state.rates.SSPlate.rateAED;
+      }
+      if (item.category === 'Piping' && (g.includes('304') || g.includes('316') || g.includes('SS'))) {
+        return state.rates.SSPiping.rateAED;
+      }
+      return (state.rates[item.category] || state.rates.Structural).rateAED;
+    }
+
+    function computeTotals() {
+      let netWt = 0;
+      let grossWt = 0;
+      let matCostAED = 0;
+      let totalQty = 0;
+
+      state.items.forEach(it => {
+        const q = Math.max(0, Number(it.qty) || 0);
+        const uw = Math.max(0, Number(it.unitWeightKg) || 0);
+        const wPct = Math.max(0, Number(it.wastagePct) || 0);
+        const lineNet = q * uw;
+        const lineGross = lineNet * (1 + wPct / 100);
+        const lineMat = lineGross * getItemRateAED(it);
+
+        netWt += lineNet;
+        grossWt += lineGross;
+        matCostAED += lineMat;
+        totalQty += q;
+      });
+
+      const fabCostAED = grossWt * (Number(state.costing.fabRatePerKg) || 0);
+      const coatCostAED = state.costing.coatingType === 'none' ? 0 : grossWt * (Number(state.costing.coatingRatePerKg) || 0);
+      const enggCostAED = (matCostAED + fabCostAED) * ((Number(state.costing.enggPct) || 0) / 100);
+      const transportAED = state.items.length > 0 ? (Number(state.costing.transportFlat) || 0) : 0;
+      const otherCostAED = enggCostAED + transportAED;
+
+      const baseCost = matCostAED + fabCostAED + coatCostAED + otherCostAED;
+      const marginAED = baseCost * ((Number(state.costing.marginPct) || 0) / 100);
+      const subtotalAED = baseCost + marginAED;
+      const vatAED = subtotalAED * ((Number(state.costing.vatPct) || 0) / 100);
+      const grandTotalAED = subtotalAED + vatAED;
+
+      return { totalQty, netWt, grossWt, matCostAED, fabCostAED, coatCostAED, otherCostAED, marginAED, subtotalAED, vatAED, grandTotalAED };
+    }
+
+    // --- Navigation ---
+    function goToStep(stepNum) {
+      state.step = stepNum;
+      document.querySelectorAll('.step-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('step-' + stepNum).classList.remove('hidden');
+
+      document.querySelectorAll('.step-tab').forEach(btn => {
+        const s = Number(btn.dataset.step);
+        if (s === stepNum) {
+          btn.classList.remove('text-slate-300', 'hover:bg-slate-700/70');
+          btn.classList.add('bg-amber-500', 'text-slate-950');
+        } else {
+          btn.classList.add('text-slate-300', 'hover:bg-slate-700/70');
+          btn.classList.remove('bg-amber-500', 'text-slate-950');
+        }
+      });
+
+      if (stepNum === 3) renderChart();
+      if (stepNum === 4) renderQuote();
+    }
+
+    // --- Blueprint Canvas Drawing ---
+    function drawBlueprint(title = 'BSI Structural & Piping Blueprint') {
+      const canvas = document.getElementById('blueprintCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Grid
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 24) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += 24) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
+
+      // Frame outline
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(60, 48, 560, 165);
+
+      // Columns & Truss lines
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2.5;
+      [120, 280, 440, 560].forEach(x => {
+        ctx.beginPath(); ctx.moveTo(x, 70); ctx.lineTo(x, 200); ctx.stroke();
+      });
+      ctx.beginPath(); ctx.moveTo(100, 70); ctx.lineTo(580, 70); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(100, 130); ctx.lineTo(580, 130); ctx.stroke();
+
+      // Dimension & callout text
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px Inter, sans-serif';
+      ctx.fillText(title, 72, 34);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText('IPE 240 / HEA 240 • S355JR', 130, 62);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('6" SCH 40 PROCESS LINE • A106B', 290, 150);
+    }
+
+    // --- DXF & Text Parser ---
+    function parseDXFText(text) {
+      const lines = text.split(/\r?\n/);
+      let lineCount = 0, circleCount = 0, textCount = 0;
+      const extractedTexts = [];
+      for (let i = 0; i < lines.length - 1; i++) {
+        const code = lines[i].trim();
+        const val = lines[i + 1].trim();
+        if (code === '0') {
+          if (val === 'LINE' || val === 'LWPOLYLINE') lineCount++;
+          if (val === 'CIRCLE') circleCount++;
+          if (val === 'TEXT' || val === 'MTEXT') textCount++;
+        }
+        if (code === '1' && val.length > 2 && val.length < 80) {
+          extractedTexts.push(val);
+        }
+      }
+      const parsed = parseQuickText(extractedTexts.join('\n'), true);
+      return { lineCount, circleCount, textCount, parsedCount: parsed };
+    }
+
+    function parseQuickText(rawText, silentEmpty = false) {
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let added = 0;
+      lines.forEach((line, idx) => {
+        const qtyMatch = line.match(/^(\d+)\s*[xX×]?\s+/);
+        const qty = qtyMatch ? parseInt(qtyMatch[1], 10) : 1;
+        const clean = qtyMatch ? line.slice(qtyMatch[0].length) : line;
+
+        let category = 'Structural';
+        let unitWt = 25.0;
+        let grade = 'ASTM A36';
+        let lengthM = 6;
+        let dimLabel = '6.0 m';
+
+        const up = clean.toUpperCase();
+        if (up.includes('SS304') || up.includes('304')) grade = 'SS 304';
+        else if (up.includes('SS316') || up.includes('316')) grade = 'SS 316L';
+        else if (up.includes('S355')) grade = 'S355JR';
+        else if (up.includes('A106')) grade = 'ASTM A106 Gr.B';
+        else if (up.includes('A105')) grade = 'ASTM A105';
+
+        const plateMatch = clean.match(/(\d+)\s*[xX×]\s*(\d+)\s*[xX×]\s*(\d+(?:\.\d+)?)\s*mm/i);
+        if (up.includes('PLATE') || up.includes('SHEET') || plateMatch) {
+          category = 'Plate';
+          if (plateMatch) {
+            const w = parseFloat(plateMatch[1]);
+            const l = parseFloat(plateMatch[2]) / 1000;
+            const t = parseFloat(plateMatch[3]);
+            const dens = grade.includes('SS') ? 7.93 : 7.85;
+            unitWt = Number(((w / 1000) * l * t * dens).toFixed(2));
+            lengthM = l;
+            dimLabel = `${w}x${Math.round(l * 1000)}x${t}mm`;
+          } else {
+            unitWt = 140;
+            dimLabel = '1200x2400mm';
+          }
+        } else if (up.includes('PIPE')) {
+          category = 'Piping';
+          const lenM = clean.match(/(\d+(?:\.\d+)?)\s*m\b/i);
+          lengthM = lenM ? parseFloat(lenM[1]) : 6;
+          dimLabel = `${lengthM} m`;
+          const kgPerM = up.includes('8"') ? 42.55 : up.includes('6"') ? 28.26 : up.includes('4"') ? 16.07 : 5.44;
+          unitWt = Number((kgPerM * lengthM).toFixed(2));
+        } else if (up.includes('FLANGE') || up.includes('VALVE') || up.includes('ELBOW') || up.includes('GASKET')) {
+          category = 'Fittings';
+          lengthM = 1; dimLabel = '1 pc';
+          unitWt = up.includes('VALVE') ? 45 : up.includes('GASKET') ? 0.35 : 11.5;
+        } else if (up.includes('BOLT') || up.includes('BOLLARD')) {
+          category = 'Fasteners';
+          lengthM = 1; dimLabel = '1 pc';
+          unitWt = up.includes('BOLLARD') ? 38 : 1.45;
+        } else {
+          const lenM = clean.match(/(\d+(?:\.\d+)?)\s*m\b/i);
+          lengthM = lenM ? parseFloat(lenM[1]) : 6;
+          dimLabel = `${lengthM} m`;
+          const kgPerM = up.includes('IPE 240') ? 30.7 : up.includes('IPE 200') ? 22.4 : up.includes('HEA 240') ? 60.3 : up.includes('HEA 200') ? 42.3 : 22.4;
+          unitWt = Number((kgPerM * lengthM).toFixed(2));
+        }
+
+        state.items.push({
+          id: 'itm_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
+          code: category.slice(0, 2).toUpperCase() + '-' + String(state.items.length + 1).padStart(2, '0'),
+          category,
+          description: clean,
+          grade,
+          dimLabel,
+          lengthM,
+          qty,
+          unitWeightKg: unitWt,
+          wastagePct: category === 'Fittings' ? 0 : 5
+        });
+        added++;
+      });
+
+      if (added > 0) {
+        renderAll();
+        showToast(`Added ${added} item(s) to BOM`);
+      } else if (!silentEmpty) {
+        showToast('Paste at least one material line first');
+      }
+      return added;
+    }
+
+    // --- Render Functions ---
+    function renderAll() {
+      const totals = computeTotals();
+
+      // KPIs
+      document.getElementById('kpiItemCount').textContent = state.items.length;
+      document.getElementById('kpiGrossWeight').textContent = `${totals.grossWt.toLocaleString('en-US', { maximumFractionDigits: 1 })} kg (${(totals.grossWt / 1000).toFixed(2)} MT)`;
+      document.getElementById('kpiGrandTotal').textContent = fmtMoney(totals.grandTotalAED);
+
+      renderBomTable(totals);
+      renderRateMaster();
+      if (state.step === 3) renderChart();
+      if (state.step === 4) renderQuote();
+    }
+
+    function renderBomTable(totals) {
+      const filter = document.getElementById('categoryFilter').value;
+      const tbody = document.getElementById('bomTableBody');
+      const filtered = filter === 'ALL' ? state.items : state.items.filter(i => i.category === filter);
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-10 text-center text-slate-400 text-xs">No items in this view. Click <strong>Add Material Item</strong> or load a sample project in Step 1.</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.map(it => {
+          const gross = (it.qty * it.unitWeightKg * (1 + it.wastagePct / 100));
+          return `
+            <tr class="hover:bg-slate-50 transition" data-id="${it.id}">
+              <td class="py-2.5 px-3 font-mono font-bold text-slate-700">${escapeHtml(it.code)}</td>
+              <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${escapeHtml(it.category)}</span></td>
+              <td class="py-2.5 px-3 font-medium text-slate-900">${escapeHtml(it.description)}</td>
+              <td class="py-2.5 px-3 text-slate-600">${escapeHtml(it.grade)}</td>
+              <td class="py-2.5 px-3 text-right text-slate-600 tabular-nums">${escapeHtml(it.dimLabel)}</td>
+              <td class="py-2.5 px-3 text-right">
+                <input type="number" min="1" value="${it.qty}" data-field="qty" class="inline-edit w-16 text-right rounded border border-slate-200 px-1.5 py-1 font-bold text-slate-800 tabular-nums" />
+              </td>
+              <td class="py-2.5 px-3 text-right">
+                <input type="number" min="0.01" step="0.01" value="${it.unitWeightKg}" data-field="unitWeightKg" class="inline-edit w-20 text-right rounded border border-slate-200 px-1.5 py-1 text-slate-700 tabular-nums" />
+              </td>
+              <td class="py-2.5 px-3 text-right">
+                <input type="number" min="0" max="30" step="0.5" value="${it.wastagePct}" data-field="wastagePct" class="inline-edit w-14 text-right rounded border border-slate-200 px-1.5 py-1 text-slate-700 tabular-nums" />
+              </td>
+              <td class="py-2.5 px-3 text-right font-bold text-emerald-700 tabular-nums">${gross.toFixed(1)}</td>
+              <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                <button type="button" class="edit-row-btn p-1 text-slate-500 hover:text-amber-600" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                <button type="button" class="del-row-btn p-1 text-slate-500 hover:text-rose-600" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('bomTotalQty').textContent = totals.totalQty;
+      document.getElementById('bomNetWeight').textContent = totals.netWt.toFixed(1) + ' kg net';
+      document.getElementById('bomGrossWeight').textContent = totals.grossWt.toFixed(1) + ' kg';
+      lucide.createIcons();
+    }
+
+    function renderRateMaster() {
+      const grid = document.getElementById('rateMasterGrid');
+      const fx = CURRENCY_FX[state.currency] || 1;
+      grid.innerHTML = Object.entries(state.rates).map(([key, obj]) => {
+        const displayVal = (obj.rateAED * fx).toFixed(2);
+        return `
+          <div class="p-3 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+            <div>
+              <p class="font-bold text-slate-800">${escapeHtml(obj.label)}</p>
+              <p class="text-[11px] text-slate-500">${state.currency} / kg</p>
+            </div>
+            <input type="number" min="0" step="0.05" value="${displayVal}" data-rate-key="${key}" class="rate-input w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-right font-bold text-slate-900 tabular-nums" />
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.curr-lbl').forEach(el => { el.textContent = state.currency; });
+    }
+
+    function renderChart() {
+      const t = computeTotals();
+      const ctx = document.getElementById('costChart').getContext('2d');
+      const fx = CURRENCY_FX[state.currency] || 1;
+      const dataVals = [
+        Math.round(t.matCostAED * fx),
+        Math.round(t.fabCostAED * fx),
+        Math.round(t.coatCostAED * fx),
+        Math.round(t.otherCostAED * fx),
+        Math.round(t.marginAED * fx)
+      ];
+
+      if (costChartInstance) costChartInstance.destroy();
+      costChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Material', 'Fabrication', 'Coating', 'Engg & Transport', 'Margin'],
+          datasets: [{
+            data: dataVals,
+            backgroundColor: ['#0f172a', '#f59e0b', '#0284c7', '#64748b', '#10b981'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, family: 'Inter' } } }
+          }
+        }
+      });
+    }
+
+    function renderQuote() {
+      const t = computeTotals();
+      document.getElementById('qClientName').textContent = state.project.clientName || 'Valued Client';
+      document.getElementById('qProjectName').textContent = state.project.projectName || 'Steel & Piping Supply';
+      document.getElementById('qLocation').textContent = state.project.location || 'UAE / GCC';
+      document.getElementById('qQuoteNo').textContent = state.project.quoteNo;
+      document.getElementById('qDate').textContent = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+      const coatNames = { none: 'None / Bare', primer: 'Red Oxide Primer', epoxy: 'Epoxy + PU Paint', galv: 'Hot-Dip Galvanizing' };
+      document.getElementById('qCoatingLabel').textContent = coatNames[state.costing.coatingType] || 'Standard';
+
+      const tbody = document.getElementById('quoteTableBody');
+      tbody.innerHTML = state.items.map((it, idx) => {
+        const gross = it.qty * it.unitWeightKg * (1 + it.wastagePct / 100);
+        const matCost = gross * getItemRateAED(it);
+        return `
+          <tr>
+            <td class="py-2 px-2.5 text-slate-500">${idx + 1}</td>
+            <td class="py-2 px-2.5 font-mono font-semibold text-slate-700">${escapeHtml(it.code)}</td>
+            <td class="py-2 px-2.5 font-medium text-slate-900">${escapeHtml(it.de
